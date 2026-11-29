@@ -145,4 +145,15 @@
   :hook ((c-mode c++-mode objc-mode cuda-mode) .
          (lambda () (require 'ccls) (lsp-deferred))))
 
-(use-package just-ts-mode)
+(use-package just-ts-mode
+  :config
+  ;; just-ts-mode only checks `treesit-ready-p', so Emacs 31's
+  ;; `treesit-auto-install-grammar' never kicks in on its own.  Register
+  ;; the grammar source and, when the mode is first activated, ensure the
+  ;; grammar is installed (prompts per `treesit-auto-install-grammar',
+  ;; default `ask').
+  (add-to-list 'treesit-language-source-alist
+               just-ts-mode-treesit-language-source)
+  (advice-add 'just-ts-mode :before
+              (lambda (&rest _) (treesit-ensure-installed 'just))
+              '((name . ensure-just-grammar))))
